@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7fb">
+<title>مصاريفي</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#f6f7fb;margin:0;padding:16px}
+  h1{font-size:18px}
+  .card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+  #total{font-size:28px;font-weight:700}
+  input,button{font-size:18px;padding:12px;border-radius:12px;border:1px solid #ccc;width:100%;box-sizing:border-box;margin-bottom:8px}
+  button.add{background:#2f6fed;color:#fff;border:none}
+  li{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px;border-radius:12px;margin-bottom:8px;list-style:none}
+  ul{padding:0;margin:0}
+  .del{width:auto;background:#ffe8e8;border:none;color:#b00;padding:8px 14px}
+</style>
+</head>
+<body>
+<h1>مصاريفي</h1>
+<div class="card">المجموع الكلي: <span id="total">0</span> جنيه</div>
+<input id="name" placeholder="اسم المصروف">
+<input id="amount" type="number" inputmode="numeric" step="any" placeholder="المبلغ">
+<button class="add" id="add">ضيف</button>
+<ul id="list"></ul>
+<script>
+  var items = JSON.parse(localStorage.getItem("masarifi")||"[]"); function save(){localStorage.setItem("masarifi", JSON.stringify(items));}
+  function render(){
+    var list = document.getElementById('list');
+    list.innerHTML = '';
+    var sum = 0;
+    items.forEach(function(it, i){
+      sum += it.amount;
+      var li = document.createElement('li');
+      var span = document.createElement('span');
+      span.textContent = it.name + ' — ' + it.amount + ' جنيه';
+      var b = document.createElement('button');
+      b.className = 'del'; b.textContent = 'مسح';
+      b.addEventListener('click', function(){ items.splice(i,1); save(); render(); });
+      li.appendChild(span); li.appendChild(b);
+      list.appendChild(li);
+    });
+    document.getElementById('total').textContent = sum;
+  }
+  document.getElementById('add').addEventListener('click', function(){
+    var n = document.getElementById('name').value.trim();
+    var a = Number(document.getElementById('amount').value);
+    if(!n || !(a > 0)) return;
+    items.push({name:n, amount:a}); save();
+    document.getElementById('name').value=''; document.getElementById('amount').value='';
+    render();
+  });
+  render();
+</script>
+</body>
+</html>
